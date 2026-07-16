@@ -1,0 +1,80 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vision-explain"
+version = "0.1.0"
+description = "Local-first Grad-CAM inspection for torchvision image classifiers"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Vision Explain contributors" }]
+keywords = ["pytorch", "grad-cam", "computer-vision", "explainability"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "torch>=2.2",
+  "torchvision>=0.17",
+  "Pillow>=10.2",
+  "numpy>=1.26,<2.3",
+  "typer>=0.12",
+  "rich>=13.7",
+  "Jinja2>=3.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "mypy>=1.10",
+  "pytest>=8.2",
+  "pytest-cov>=5.0",
+  "ruff>=0.5",
+  "types-Pillow>=10.2",
+]
+
+[project.urls]
+Repository = "https://github.com/altarbuyukdogan/vision-explain"
+Issues = "https://github.com/altarbuyukdogan/vision-explain/issues"
+
+[project.scripts]
+vision-explain = "vision_explain.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vision_explain"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "README.md", "LICENSE", "SECURITY.md", "CONTRIBUTING.md", "CHANGELOG.md"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["vision_explain"]
+mypy_path = "src"
+warn_unreachable = true
+plugins = []
+
+[[tool.mypy.overrides]]
+module = ["torchvision", "torchvision.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+addopts = "--cov=vision_explain --cov-report=term-missing --cov-fail-under=85"
+testpaths = ["tests"]

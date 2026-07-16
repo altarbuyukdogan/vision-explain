@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vision Explain — {{ result.image.source_path }}</title>
+  <style>
+    :root { color-scheme: light; --ink:#172033; --muted:#657089; --line:#dfe4ec; --accent:#4d56d8; --bg:#f5f7fb; }
+    * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,-apple-system,sans-serif; }
+    main { width:min(1180px,calc(100% - 32px)); margin:42px auto; } header,.panel { background:white; border:1px solid var(--line); border-radius:16px; }
+    header { padding:30px; } h1 { margin:0 0 6px; font-size:30px; } h2 { margin:0 0 18px; font-size:19px; } p { margin:5px 0; }
+    .eyebrow { color:var(--accent); font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:12px; }
+    .summary { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:26px; } .label { display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em; }
+    .panel { margin-top:20px; padding:24px; } .visuals { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; } figure { margin:0; } figcaption { margin-bottom:8px; font-weight:650; }
+    img { display:block; width:100%; height:auto; border-radius:10px; border:1px solid var(--line); background:#eef1f6; }
+    table { border-collapse:collapse; width:100%; } th,td { border-bottom:1px solid var(--line); padding:10px 8px; text-align:left; } th { color:var(--muted);font-size:12px;text-transform:uppercase; }
+    td:last-child,th:last-child { text-align:right; } .note { background:#f1f2ff; border-left:4px solid var(--accent); padding:15px 18px; border-radius:8px; }
+    .metadata { color:var(--muted); } ul { margin-bottom:0; } footer { color:var(--muted); margin:20px 4px; font-size:13px; }
+    @media (max-width:760px) { .visuals,.summary { grid-template-columns:1fr; } main { margin-top:16px; } }
+  </style>
+</head>
+<body><main>
+  <header><div class="eyebrow">Vision Explain</div><h1>Grad-CAM inspection report</h1>
+    <p class="metadata">{{ result.image.source_path }} · {{ result.image.width }} × {{ result.image.height }} · {{ result.image.format or "Unknown format" }}</p>
+    <div class="summary">
+      <div><span class="label">Model</span>{{ result.model.display_name }}</div>
+      <div><span class="label">Weights</span>{{ result.model.weights }}</div>
+      <div><span class="label">Device</span>{{ result.model.device }}</div>
+      <div><span class="label">Target layer</span>{{ result.model.target_layer }}</div>
+    </div>
+  </header>
+  <section class="panel"><h2>Visual comparison</h2><div class="visuals">
+    <figure><figcaption>Original</figcaption><img src="{{ images.original }}" alt="Decoded original image"></figure>
+    <figure><figcaption>Grad-CAM heatmap</figcaption><img src="{{ images.heatmap }}" alt="Grad-CAM heatmap"></figure>
+    <figure><figcaption>Overlay</figcaption><img src="{{ images.overlay }}" alt="Heatmap over original image"></figure>
+  </div></section>
+  <section class="panel"><h2>Explained class</h2>
+    <p><strong>{{ result.explanation.class_label }}</strong> — {{ "%.2f"|format(result.explanation.probability * 100) }}%</p>
+    <p class="metadata">Class {{ result.explanation.class_index }} · {{ result.explanation.method }} · heatmap range {{ "%.4f"|format(result.explanation.heatmap_min) }}–{{ "%.4f"|format(result.explanation.heatmap_max) }}</p>
+  </section>
+  <section class="panel"><h2>Top predictions</h2><table><thead><tr><th>Rank</th><th>Class</th><th>Index</th><th>Confidence</th></tr></thead><tbody>
+    {% for prediction in result.top_predictions %}<tr><td>{{ prediction.rank }}</td><td>{{ prediction.label }}</td><td>{{ prediction.class_index }}</td><td>{{ "%.2f"|format(prediction.probability * 100) }}%</td></tr>{% endfor %}
+  </tbody></table></section>
+  {% if result.warnings %}<section class="panel"><h2>Warnings</h2><ul>{% for warning in result.warnings %}<li>{{ warning }}</li>{% endfor %}</ul></section>{% endif %}
+  <section class="panel"><h2>How to interpret this report</h2><div class="note">Grad-CAM highlights image regions associated with the selected prediction. It is not a causal explanation and does not prove that the model reasons like a human.</div>
+    <p class="metadata">Attributions depend on the model, weights, preprocessing, input, class, and target layer. A visually plausible map does not establish model reliability or fairness.</p>
+  </section>
+  <footer>Generated {{ result.generated_at }} · Vision Explain {{ result.tool_version }} · PyTorch {{ result.model.torch_version }} · torchvision {{ result.model.torchvision_version }}</footer>
+</main></body></html>
+
